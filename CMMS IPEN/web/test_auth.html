@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de Autenticación - CMMS IPEN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .test-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .test-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .log-area {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-shield-alt"></i> 
+                            Prueba del Sistema de Autenticación CMMS
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <!-- Prueba de Conexión API -->
+                            <div class="col-md-4 mb-3">
+                                <div class="card test-card h-100" onclick="probarConexion()">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-server fa-3x text-info mb-3"></i>
+                                        <h5>Conexión API</h5>
+                                        <p class="text-muted">Probar conexión al servidor</p>
+                                        <button class="btn btn-info">Probar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Prueba de Login -->
+                            <div class="col-md-4 mb-3">
+                                <div class="card test-card h-100" onclick="probarLogin()">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-sign-in-alt fa-3x text-success mb-3"></i>
+                                        <h5>Autenticación</h5>
+                                        <p class="text-muted">Probar login de usuario</p>
+                                        <button class="btn btn-success">Login</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Prueba de Endpoints Protegidos -->
+                            <div class="col-md-4 mb-3">
+                                <div class="card test-card h-100" onclick="probarEndpoints()">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-lock fa-3x text-warning mb-3"></i>
+                                        <h5>Endpoints Protegidos</h5>
+                                        <p class="text-muted">Probar acceso con token</p>
+                                        <button class="btn btn-warning">Verificar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información del Token -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="fas fa-key"></i> Estado del Token</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="token-info">
+                                            <span class="badge bg-secondary">No hay token activo</span>
+                                        </div>
+                                        <div class="mt-3">
+                                            <button class="btn btn-sm btn-outline-danger" onclick="limpiarToken()">
+                                                <i class="fas fa-trash"></i> Limpiar Token
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="actualizarTokenInfo()">
+                                                <i class="fas fa-refresh"></i> Actualizar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formulario de Login Manual -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="fas fa-user-lock"></i> Login Manual</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="loginForm">
+                                            <div class="mb-3">
+                                                <label for="usuario" class="form-label">Usuario</label>
+                                                <input type="text" class="form-control" id="usuario" value="admin">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="password" class="form-label">Contraseña</label>
+                                                <input type="password" class="form-control" id="password" value="admin123">
+                                            </div>
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Enlaces Rápidos -->
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="fas fa-external-link-alt"></i> Enlaces</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-grid gap-2">
+                                            <a href="login.html" class="btn btn-outline-primary">
+                                                <i class="fas fa-sign-in-alt"></i> Página de Login
+                                            </a>
+                                            <a href="dashboard.html" class="btn btn-outline-success">
+                                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                                            </a>
+                                            <a href="http://localhost:8000/docs" target="_blank" class="btn btn-outline-info">
+                                                <i class="fas fa-book"></i> API Docs
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Área de Resultados -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-terminal"></i> Log de Pruebas
+                                            <button class="btn btn-sm btn-outline-secondary float-end" onclick="limpiarLog()">
+                                                Limpiar
+                                            </button>
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="log" class="log-area p-3">
+                                            <div class="text-muted">--- Iniciando pruebas del sistema de autenticación ---</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        // Funciones de utilidad
+        function log(mensaje, tipo = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('log');
+            let clase = 'text-info';
+            
+            switch(tipo) {
+                case 'success': clase = 'text-success'; break;
+                case 'error': clase = 'text-danger'; break;
+                case 'warning': clase = 'text-warning'; break;
+            }
+            
+            logElement.innerHTML += `<div class="${clase}">[${timestamp}] ${mensaje}</div>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function limpiarLog() {
+            document.getElementById('log').innerHTML = 
+                '<div class="text-muted">--- Log limpiado ---</div>';
+        }
+
+        function limpiarToken() {
+            localStorage.removeItem('cmms_token');
+            localStorage.removeItem('cmms_user');
+            log('Token eliminado del localStorage', 'warning');
+            actualizarTokenInfo();
+        }
+
+        function actualizarTokenInfo() {
+            const token = localStorage.getItem('cmms_token');
+            const user = localStorage.getItem('cmms_user');
+            const tokenInfo = document.getElementById('token-info');
+            
+            if (token) {
+                const userData = user ? JSON.parse(user) : null;
+                tokenInfo.innerHTML = `
+                    <span class="badge bg-success">Token activo</span>
+                    ${userData ? `<span class="ms-2 text-muted">Usuario: ${userData.nombre} ${userData.apellidos}</span>` : ''}
+                    <div class="mt-2">
+                        <small class="text-muted">Token: ${token.substring(0, 50)}...</small>
+                    </div>
+                `;
+            } else {
+                tokenInfo.innerHTML = '<span class="badge bg-secondary">No hay token activo</span>';
+            }
+        }
+
+        // Pruebas del sistema
+        async function probarConexion() {
+            log('🔍 Probando conexión con la API...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log(`✅ Conexión exitosa: ${data.status}`, 'success');
+                    log(`📊 Base de datos: ${data.database}`, 'info');
+                } else {
+                    log(`❌ Error en conexión: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        async function probarLogin() {
+            log('🔐 Probando autenticación con credenciales por defecto...', 'info');
+            
+            const formData = new FormData();
+            formData.append('username', 'admin');
+            formData.append('password', 'admin123');
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log(`✅ Login exitoso`, 'success');
+                    log(`👤 Usuario: ${data.user.nombre} ${data.user.apellidos}`, 'info');
+                    log(`🎭 Roles: ${data.user.roles.join(', ')}`, 'info');
+                    
+                    // Guardar en localStorage
+                    localStorage.setItem('cmms_token', data.access_token);
+                    localStorage.setItem('cmms_user', JSON.stringify(data.user));
+                    
+                    actualizarTokenInfo();
+                } else {
+                    log(`❌ Error de login: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Error en login: ${error.message}`, 'error');
+            }
+        }
+
+        async function probarEndpoints() {
+            const token = localStorage.getItem('cmms_token');
+            
+            if (!token) {
+                log('⚠️ No hay token disponible. Haz login primero.', 'warning');
+                return;
+            }
+            
+            log('🛡️ Probando endpoints protegidos...', 'info');
+            
+            const endpoints = [
+                { url: '/dashboard', nombre: 'Dashboard' },
+                { url: '/equipos', nombre: 'Equipos' },
+                { url: '/alertas', nombre: 'Alertas' }
+            ];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${API_BASE}${endpoint.url}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        log(`✅ ${endpoint.nombre}: Acceso autorizado`, 'success');
+                    } else if (response.status === 401) {
+                        log(`🚫 ${endpoint.nombre}: Token inválido o expirado`, 'error');
+                    } else {
+                        log(`⚠️ ${endpoint.nombre}: Error ${response.status}`, 'warning');
+                    }
+                } catch (error) {
+                    log(`❌ ${endpoint.nombre}: Error de conexión`, 'error');
+                }
+            }
+        }
+
+        // Formulario de login manual
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const usuario = document.getElementById('usuario').value;
+            const password = document.getElementById('password').value;
+            
+            log(`🔐 Intentando login con usuario: ${usuario}`, 'info');
+            
+            const formData = new FormData();
+            formData.append('username', usuario);
+            formData.append('password', password);
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log(`✅ Login exitoso para ${usuario}`, 'success');
+                    log(`👤 Usuario: ${data.user.nombre} ${data.user.apellidos}`, 'info');
+                    
+                    localStorage.setItem('cmms_token', data.access_token);
+                    localStorage.setItem('cmms_user', JSON.stringify(data.user));
+                    
+                    actualizarTokenInfo();
+                } else {
+                    log(`❌ Error de login: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Error en login: ${error.message}`, 'error');
+            }
+        });
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            actualizarTokenInfo();
+            log('🚀 Sistema de pruebas iniciado', 'info');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMMS IPEN - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 30%, #21262d 70%, #30363d 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e6edf3;
+        }
+        .login-container {
+            background: linear-gradient(145deg, #21262d 0%, #161b22 100%);
+            border: 1px solid #30363d;
+            border-radius: 20px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(33, 136, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            padding: 50px;
+            width: 100%;
+            max-width: 420px;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .logo i {
+            font-size: 4.5rem;
+            color: #58a6ff;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(88, 166, 255, 0.3));
+        }
+        .logo h1 {
+            color: #f0f6fc;
+            margin: 0;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .logo p {
+            color: #7d8590;
+            margin: 5px 0 0 0;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .form-floating {
+            margin-bottom: 25px;
+        }
+        .form-control {
+            background-color: #0d1117;
+            border: 2px solid #30363d;
+            border-radius: 12px;
+            color: #e6edf3;
+            transition: all 0.3s ease;
+            padding: 12px 16px;
+        }
+        .form-control:focus {
+            background-color: #161b22;
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 0.2rem rgba(88, 166, 255, 0.15);
+            color: #f0f6fc;
+        }
+        .form-floating > label {
+            color: #7d8590;
+        }
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label {
+            color: #58a6ff;
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #238636 0%, #2ea043 50%, #58a6ff 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 30px;
+            width: 100%;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        .btn-login:hover::before {
+            left: 100%;
+        }
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(88, 166, 255, 0.4);
+            color: #ffffff;
+        }
+        .btn-login:disabled {
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+        }
+        .alert {
+            border-radius: 12px;
+            border: none;
+            backdrop-filter: blur(10px);
+        }
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(248, 81, 73, 0.15) 0%, rgba(218, 54, 51, 0.1) 100%);
+            color: #ff7b72;
+            border: 1px solid rgba(248, 81, 73, 0.2);
+        }
+        .alert-success {
+            background: linear-gradient(135deg, rgba(46, 160, 67, 0.15) 0%, rgba(35, 134, 54, 0.1) 100%);
+            color: #56d364;
+            border: 1px solid rgba(46, 160, 67, 0.2);
+        }
+        .loading {
+            display: none;
+        }
+        .loading.show {
+            display: inline-block;
+        }
+        .system-info {
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.1) 0%, rgba(33, 136, 255, 0.05) 100%);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 35px;
+            font-size: 0.9rem;
+        }
+        .system-info h6 {
+            color: #58a6ff;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .system-info .info-item {
+            color: #7d8590;
+            margin-bottom: 8px;
+        }
+        .system-info .info-item i {
+            color: #58a6ff;
+            width: 18px;
+            text-align: center;
+            margin-right: 8px;
+        }
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        .user-item:hover {
+            background-color: rgba(88, 166, 255, 0.1);
+            border-color: rgba(88, 166, 255, 0.2);
+            transform: translateX(5px);
+        }
+        .password-toggle {
+            cursor: pointer;
+            color: #7d8590;
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 6px;
+        }
+        .password-toggle:hover {
+            color: #58a6ff;
+            background-color: rgba(88, 166, 255, 0.1);
+        }
+        /* Efectos adicionales para el tema oscuro */
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(88, 166, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(46, 160, 67, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Logo y título -->
+        <div class="logo">
+            <i class="fas fa-tools"></i>
+            <h1>CMMS IPEN</h1>
+            <p>Sistema de Gestión de Mantenimiento</p>
+        </div>
+
+        <!-- Formulario de login -->
+        <form id="loginForm">
+            <div id="alertContainer"></div>
+            
+            <div class="form-floating">
+                <input type="text" class="form-control" id="username" placeholder="Usuario" required>
+                <label for="username"><i class="fas fa-user"></i> Usuario</label>
+            </div>
+
+            <div class="form-floating">
+                <input type="password" class="form-control" id="password" placeholder="Contraseña" required>
+                <label for="password"><i class="fas fa-lock"></i> Contraseña</label>
+                <div class="password-toggle position-absolute end-0 top-50 translate-middle-y me-3" onclick="togglePassword()">
+                    <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-login" id="loginBtn">
+                <span class="loading" id="loadingSpinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </span>
+                <span id="loginText">Iniciar Sesión</span>
+            </button>
+        </form>
+
+        <!-- Separador visual -->
+        <hr class="my-4" style="border-color: rgba(88, 166, 255, 0.2); opacity: 0.5;">
+
+        <!-- Información del sistema -->
+        <div class="credentials-help mt-4">
+            <h6><i class="fas fa-shield-alt"></i> Sistema CMMS IPEN</h6>
+            <p class="text-muted mb-2">
+                <small>
+                    <i class="fas fa-info-circle"></i> 
+                    Ingrese sus credenciales para acceder al Sistema de Gestión de Mantenimiento.
+                </small>
+            </p>
+            <p class="text-muted mb-0">
+                <small>
+                    <i class="fas fa-user-lock"></i> 
+                    Si no tiene acceso, contacte al administrador del sistema.
+                </small>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        // Elementos del DOM
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const loginText = document.getElementById('loginText');
+        const alertContainer = document.getElementById('alertContainer');
+
+        // Verificar si ya está autenticado
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('cmms_token');
+            if (token) {
+                // Verificar si el token es válido
+                fetch(`${API_BASE}/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Token válido, redirigir al dashboard
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        // Token inválido, limpiar storage
+                        localStorage.removeItem('cmms_token');
+                        localStorage.removeItem('cmms_user');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error verificando token:', error);
+                    localStorage.removeItem('cmms_token');
+                    localStorage.removeItem('cmms_user');
+                });
+            }
+        });
+
+        // Manejar envío del formulario
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (!username || !password) {
+                showAlert('Por favor, completa todos los campos', 'warning');
+                return;
+            }
+
+            // Mostrar estado de carga
+            setLoading(true);
+            clearAlerts();
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Login exitoso
+                    showAlert('¡Bienvenido! Redirigiendo...', 'success');
+                    
+                    // Guardar token y datos del usuario
+                    localStorage.setItem('cmms_token', data.access_token);
+                    localStorage.setItem('cmms_user', JSON.stringify(data.user_info));
+                    
+                    // Redirigir al dashboard después de un breve delay
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+
+                } else {
+                    // Error de autenticación
+                    showAlert(data.detail || 'Credenciales inválidas', 'danger');
+                }
+
+            } catch (error) {
+                console.error('Error en login:', error);
+                showAlert('Error de conexión. Verifica que el servidor esté funcionando.', 'danger');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Funciones auxiliares
+        function setLoading(loading) {
+            if (loading) {
+                loginBtn.disabled = true;
+                loadingSpinner.classList.add('show');
+                loginText.textContent = 'Verificando...';
+            } else {
+                loginBtn.disabled = false;
+                loadingSpinner.classList.remove('show');
+                loginText.textContent = 'Iniciar Sesión';
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertClass = type === 'success' ? 'alert-success' : 
+                               type === 'warning' ? 'alert-warning' : 'alert-danger';
+            
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'exclamation-circle'}"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            alertContainer.innerHTML = alertHtml;
+        }
+
+        function clearAlerts() {
+            alertContainer.innerHTML = '';
+        }
+
+        function togglePassword() {
+            const passwordField = document.getElementById('password');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function fillCredentials(username, password) {
+            usernameInput.value = username;
+            passwordInput.value = password;
+            
+            // Animar los campos para mostrar que se llenaron
+            usernameInput.classList.add('bg-light');
+            passwordInput.classList.add('bg-light');
+            
+            setTimeout(() => {
+                usernameInput.classList.remove('bg-light');
+                passwordInput.classList.remove('bg-light');
+            }, 1000);
+        }
+
+        // Verificar estado del servidor
+        async function checkServerStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                if (data.status !== 'healthy') {
+                    showAlert('El servidor no está completamente operativo', 'warning');
+                }
+            } catch (error) {
+                showAlert('No se puede conectar con el servidor. Asegúrate de que esté ejecutándose en http://localhost:8000', 'danger');
+            }
+        }
+
+        // Verificar servidor al cargar la página
+        checkServerStatus();
+
+        // Manejar Enter en los campos
+        usernameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                passwordInput.focus();
+            }
+        });
+
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>

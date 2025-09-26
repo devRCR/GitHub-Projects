@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMMS IPEN - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 30%, #21262d 70%, #30363d 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e6edf3;
+        }
+        .card {
+            background: linear-gradient(145deg, #21262d 0%, #161b22 100%);
+            border: 1px solid #30363d;
+            border-radius: 15px;
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(88, 166, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #e6edf3;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(88, 166, 255, 0.1);
+            border-color: rgba(88, 166, 255, 0.3);
+        }
+        .metric-card {
+            text-align: center;
+            padding: 30px 25px;
+            border-radius: 15px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+            pointer-events: none;
+        }
+        
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        .metric-card:hover::after {
+            left: 100%;
+        }
+        .metric-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffffff !important;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .metric-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9) !important;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            margin-top: 5px;
+        }
+        
+        /* Estilos específicos para tarjetas de métricas con fondos de color */
+        .bg-primary .metric-number,
+        .bg-info .metric-number,
+        .bg-warning .metric-number,
+        .bg-success .metric-number {
+            color: #ffffff !important;
+        }
+        
+        .bg-primary .metric-label,
+        .bg-info .metric-label,
+        .bg-success .metric-label {
+            color: rgba(255,255,255,0.9) !important;
+        }
+        
+        .bg-warning .metric-label {
+            color: rgba(255,255,255,0.95) !important;
+        }
+        
+        /* Estilos para iconos en tarjetas de métricas */
+        .metric-card .fas {
+            color: rgba(255,255,255,0.8) !important;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+        
+        /* Mejora el contraste en la tarjeta warning (amarilla) */
+        .bg-warning .fas,
+        .bg-warning .metric-number,
+        .bg-warning .metric-label {
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .status-operativo { 
+            background: linear-gradient(135deg, #238636 0%, #2ea043 100%); 
+            color: #ffffff; 
+            border-color: rgba(46, 160, 67, 0.3);
+        }
+        .status-mantenimiento { 
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); 
+            color: #ffffff; 
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+        .status-fuera_servicio { 
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%); 
+            color: #ffffff; 
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: #f0f6fc !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .navbar-dark {
+            background: linear-gradient(135deg, #21262d 0%, #30363d 100%) !important;
+            border-bottom: 1px solid #30363d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        .navbar-text {
+            color: #7d8590 !important;
+        }
+        .refresh-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            box-shadow: 0 6px 20px rgba(46, 160, 67, 0.4);
+            transition: all 0.3s ease;
+        }
+        .refresh-btn:hover {
+            transform: translateY(-3px) rotate(180deg);
+            box-shadow: 0 10px 30px rgba(46, 160, 67, 0.6);
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #7d8590;
+        }
+        .error {
+            background: linear-gradient(135deg, rgba(248, 81, 73, 0.15) 0%, rgba(218, 54, 51, 0.1) 100%);
+            color: #ff7b72;
+            border: 1px solid rgba(248, 81, 73, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Estilos para el dropdown de usuario */
+        .dropdown-menu {
+            min-width: 280px;
+            background: linear-gradient(145deg, #21262d 0%, #161b22 100%);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+        }
+        
+        .dropdown-header {
+            color: #f0f6fc !important;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #30363d;
+        }
+        
+        .dropdown-item {
+            color: #e6edf3;
+            transition: all 0.3s ease;
+            border-radius: 6px;
+            margin: 2px 8px;
+        }
+        
+        .dropdown-item:hover {
+            background: rgba(88, 166, 255, 0.1);
+            color: #58a6ff;
+        }
+        
+        .dropdown-item-text {
+            color: #7d8590;
+            padding: 0.5rem 1rem;
+        }
+        
+        .dropdown-item.text-danger:hover {
+            background: rgba(248, 81, 73, 0.1);
+            color: #ff7b72 !important;
+        }
+        
+        #userDropdown {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            color: #58a6ff;
+            border-radius: 25px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        #userDropdown:hover {
+            background: rgba(88, 166, 255, 0.2);
+            border-color: #58a6ff;
+            color: #f0f6fc;
+            transform: translateY(-2px);
+        }
+        
+        /* Mejoras adicionales para títulos y texto */
+        h1, h2, h3, h4, h5, h6 {
+            color: #f0f6fc;
+            font-weight: 600;
+        }
+        
+        .text-muted {
+            color: #8b949e !important;
+            font-weight: 500;
+        }
+        
+        .card-header h5 {
+            color: #f0f6fc !important;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.1) 0%, rgba(33, 136, 255, 0.05) 100%);
+            border-bottom: 1px solid #30363d;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        
+        /* Mejoras para elementos con poco contraste */
+        .chart-legend {
+            color: #f0f6fc !important;
+        }
+        
+        .metric-card .fa-2x {
+            color: rgba(255, 255, 255, 0.9) !important;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+        
+        /* Mejorar contraste de textos pequeños */
+        small.text-muted {
+            color: #c9d1d9 !important;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Mejorar elementos "No hay datos" */
+        .text-center.text-muted {
+            color: #8b949e !important;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        
+        /* Mejorar tabla */
+        .table-dark {
+            background: linear-gradient(145deg, #21262d 0%, #161b22 100%);
+            color: #f0f6fc;
+        }
+        
+        .table-dark td, .table-dark th {
+            border-color: #30363d;
+            color: #e6edf3;
+        }
+        
+        .table-dark thead th {
+            background: linear-gradient(135deg, #30363d 0%, #21262d 100%);
+            color: #f0f6fc;
+            font-weight: 700;
+        }
+        
+        /* Efectos de partículas sutiles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 15% 30%, rgba(88, 166, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 85% 70%, rgba(46, 160, 67, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 107, 107, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-tools"></i> CMMS IPEN
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" id="userInfo">
+                    Cargando usuario...
+                </span>
+                <span class="navbar-text" id="lastUpdate">
+                    Última actualización: --
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- Métricas principales -->
+        <div class="row mb-4" id="metricas">
+            <div class="col-md-3 mb-3">
+                <div class="card metric-card bg-primary text-white">
+                    <i class="fas fa-cogs fa-2x mb-2"></i>
+                    <div class="metric-number" id="total-equipos">--</div>
+                    <div class="metric-label">Total Equipos</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card metric-card bg-info text-white">
+                    <i class="fas fa-clipboard-list fa-2x mb-2"></i>
+                    <div class="metric-number" id="total-ordenes">--</div>
+                    <div class="metric-label">Órdenes de Trabajo</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card metric-card bg-warning text-white">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                    <div class="metric-number" id="mantenimientos-vencidos">--</div>
+                    <div class="metric-label">Mantenimientos Vencidos</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card metric-card bg-success text-white">
+                    <i class="fas fa-users fa-2x mb-2"></i>
+                    <div class="metric-number" id="total-usuarios">--</div>
+                    <div class="metric-label">Usuarios Activos</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Gráfico de Equipos por Estado -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-pie"></i> Equipos por Estado</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="equiposChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico de Órdenes por Estado -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-bar"></i> Órdenes por Estado</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="ordenesChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Alertas -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-bell"></i> Alertas del Sistema</h5>
+                    </div>
+                    <div class="card-body" id="alertas-container">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Cargando alertas...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventario -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-boxes"></i> Estado del Inventario</h5>
+                    </div>
+                    <div class="card-body" id="inventario-container">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Cargando inventario...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Equipos Recientes -->
+        <div class="row">
+            <div class="col-12 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cogs"></i> Equipos Registrados</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Nombre</th>
+                                        <th>Tipo</th>
+                                        <th>Área</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="equipos-table">
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            <i class="fas fa-spinner fa-spin"></i> Cargando equipos...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón de actualizar -->
+    <button class="btn btn-primary btn-lg rounded-circle refresh-btn" onclick="cargarDatos()" title="Actualizar datos">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        let equiposChart = null;
+        let ordenesChart = null;
+
+        // Función principal para cargar todos los datos
+        async function cargarDatos() {
+            try {
+                await Promise.all([
+                    cargarDashboard(),
+                    cargarAlertas(),
+                    cargarInventario(),
+                    cargarEquipos()
+                ]);
+                
+                document.getElementById('lastUpdate').textContent = 
+                    `Última actualización: ${new Date().toLocaleString('es-ES')}`;
+                    
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                mostrarError('Error al cargar los datos del sistema');
+            }
+        }
+
+        // Cargar dashboard principal
+        async function cargarDashboard() {
+            try {
+                console.log('📊 Cargando datos del dashboard...');
+                
+                const response = await fetchWithAuth(`${API_BASE}/dashboard`);
+                if (!response) {
+                    console.error('❌ No se recibió respuesta de la API');
+                    mostrarMetricasDefault();
+                    return;
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('📊 Datos del dashboard:', data);
+                
+                // Validar estructura de datos
+                if (!data.resumen) {
+                    console.error('❌ Estructura de datos inválida');
+                    mostrarMetricasDefault();
+                    return;
+                }
+                
+                // Actualizar métricas con animación
+                const resumen = data.resumen;
+                animarNumero('total-equipos', resumen.total_equipos || 0);
+                animarNumero('total-ordenes', resumen.total_ordenes || 0);
+                animarNumero('mantenimientos-vencidos', resumen.mantenimientos_vencidos || 0);
+                animarNumero('total-usuarios', resumen.total_usuarios || 0);
+                
+                console.log('✅ Métricas actualizadas correctamente');
+                
+                // Crear gráficos si hay datos
+                if (data.equipos_por_estado) {
+                    crearGraficoEquipos(data.equipos_por_estado);
+                }
+                
+                if (data.ordenes_por_estado) {
+                    crearGraficoOrdenes(data.ordenes_por_estado);
+                }
+                
+            } catch (error) {
+                console.error('❌ Error cargando dashboard:', error);
+                mostrarMetricasDefault();
+                mostrarError('Error al cargar los datos del dashboard: ' + error.message);
+            }
+        }
+
+        // Mostrar métricas por defecto
+        function mostrarMetricasDefault() {
+            console.log('📊 Mostrando métricas por defecto...');
+            animarNumero('total-equipos', 0);
+            animarNumero('total-ordenes', 0);
+            animarNumero('mantenimientos-vencidos', 0);
+            animarNumero('total-usuarios', 0);
+        }
+
+        // Animar número con efecto de contador
+        function animarNumero(elementId, valorFinal) {
+            const elemento = document.getElementById(elementId);
+            if (!elemento) return;
+            
+            const valorInicial = 0;
+            const duracion = 1000; // 1 segundo
+            const incremento = valorFinal / (duracion / 16); // 60 FPS
+            
+            let valorActual = valorInicial;
+            
+            const timer = setInterval(() => {
+                valorActual += incremento;
+                if (valorActual >= valorFinal) {
+                    elemento.textContent = valorFinal;
+                    clearInterval(timer);
+                } else {
+                    elemento.textContent = Math.floor(valorActual);
+                }
+            }, 16);
+        }
+
+        // Crear gráfico de equipos por estado
+        function crearGraficoEquipos(datos) {
+            const ctx = document.getElementById('equiposChart');
+            
+            if (equiposChart) {
+                equiposChart.destroy();
+            }
+            
+            const colores = {
+                'operativo': '#2ea043',
+                'fuera_servicio': '#f85149',
+                'mantenimiento': '#f0883e',
+                'reparacion': '#da3633'
+            };
+            
+            equiposChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: datos.map(d => d.estado.replace('_', ' ').toUpperCase()),
+                    datasets: [{
+                        data: datos.map(d => d.cantidad),
+                        backgroundColor: datos.map(d => colores[d.estado] || '#7d8590'),
+                        borderWidth: 3,
+                        borderColor: '#21262d',
+                        hoverBorderWidth: 4,
+                        hoverBorderColor: '#f0f6fc'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#f0f6fc',
+                                font: {
+                                    size: 14,
+                                    weight: '600'
+                                },
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(33, 38, 45, 0.95)',
+                            titleColor: '#f0f6fc',
+                            bodyColor: '#e6edf3',
+                            borderColor: '#58a6ff',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+        }
+
+        // Crear gráfico de órdenes por estado
+        function crearGraficoOrdenes(datos) {
+            const ctx = document.getElementById('ordenesChart');
+            
+            if (ordenesChart) {
+                ordenesChart.destroy();
+            }
+            
+            const coloresEstados = {
+                'Pendiente': '#7d8590',
+                'Asignada': '#58a6ff', 
+                'En Proceso': '#f0883e',
+                'En Pausa': '#d29922',
+                'Completada': '#2ea043',
+                'Cancelada': '#f85149',
+                'Rechazada': '#da3633'
+            };
+            
+            ordenesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: datos.map(d => d.estado),
+                    datasets: [{
+                        label: 'Cantidad',
+                        data: datos.map(d => d.cantidad),
+                        backgroundColor: datos.map(d => coloresEstados[d.estado] || '#58a6ff'),
+                        borderColor: datos.map(d => coloresEstados[d.estado] || '#58a6ff'),
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#f0f6fc',
+                                font: {
+                                    size: 12,
+                                    weight: '600'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(125, 133, 144, 0.2)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                color: '#f0f6fc',
+                                font: {
+                                    size: 12,
+                                    weight: '600'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(125, 133, 144, 0.2)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(33, 38, 45, 0.95)',
+                            titleColor: '#f0f6fc',
+                            bodyColor: '#e6edf3',
+                            borderColor: '#58a6ff',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+        }
+
+        // Cargar alertas del sistema
+        async function cargarAlertas() {
+            const response = await fetchWithAuth(`${API_BASE}/alertas`);
+            if (!response) return;
+            const data = await response.json();
+            
+            const container = document.getElementById('alertas-container');
+            
+            if (data.alertas.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-check-circle"></i> No hay alertas pendientes</div>';
+                return;
+            }
+            
+            let html = '';
+            data.alertas.slice(0, 5).forEach(alerta => {
+                const icono = alerta.tipo === 'mantenimiento_vencido' ? 'calendar-times' : 'exclamation-triangle';
+                const color = alerta.prioridad === 'alta' ? 'danger' : alerta.prioridad === 'media' ? 'warning' : 'info';
+                
+                html += `
+                    <div class="alert alert-${color} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-${icono}"></i>
+                        <strong>${alerta.titulo}</strong><br>
+                        <small>${alerta.descripcion}</small>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Cargar información del inventario
+        async function cargarInventario() {
+            const response = await fetchWithAuth(`${API_BASE}/dashboard`);
+            if (!response) return;
+            const data = await response.json();
+            
+            const inventario = data.inventario;
+            const container = document.getElementById('inventario-container');
+            
+            const html = `
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h4 style="color: #58a6ff; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">${inventario.total_repuestos}</h4>
+                        <small class="text-muted">Total Repuestos</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 style="color: #ff7b72; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">${inventario.stock_critico}</h4>
+                        <small class="text-muted">Stock Crítico</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 style="color: #56d364; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">$${inventario.valor_inventario.toLocaleString()}</h4>
+                        <small class="text-muted">Valor Total</small>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // Cargar lista de equipos
+        async function cargarEquipos() {
+            const response = await fetchWithAuth(`${API_BASE}/equipos?limite=10`);
+            if (!response) return;
+            const data = await response.json();
+            
+            const tbody = document.getElementById('equipos-table');
+            
+            if (data.equipos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No hay equipos registrados</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            data.equipos.forEach(equipo => {
+                const estadoClass = `status-${equipo.estado}`;
+                html += `
+                    <tr>
+                        <td><strong>${equipo.codigo}</strong></td>
+                        <td>${equipo.nombre}</td>
+                        <td>${equipo.tipo_equipo}</td>
+                        <td>${equipo.area}</td>
+                        <td><span class="status-badge ${estadoClass}">${equipo.estado.replace('_', ' ').toUpperCase()}</span></td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // Mostrar errores
+        function mostrarError(mensaje) {
+            const alertHtml = `
+                <div class="error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    ${mensaje}
+                </div>
+            `;
+            document.body.insertAdjacentHTML('afterbegin', alertHtml);
+            
+            setTimeout(() => {
+                const errorDiv = document.querySelector('.error');
+                if (errorDiv) errorDiv.remove();
+            }, 5000);
+        }
+
+        // Verificar estado de la API
+        async function verificarAPI() {
+            try {
+                const response = await fetchWithAuth(`${API_BASE}/health`);
+                if (response && response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.status !== 'healthy') {
+                        mostrarError('El sistema no está completamente operativo');
+                    }
+                } else {
+                    throw new Error('API no disponible');
+                }
+            } catch (error) {
+                mostrarError('No se puede conectar con el servidor API');
+            }
+        }
+
+        // Variables globales
+        let authToken = null;
+        let currentUser = null;
+
+        // Verificar autenticación
+        function verificarAutenticacion() {
+            authToken = localStorage.getItem('cmms_token');
+            const userData = localStorage.getItem('cmms_user');
+            
+            if (!authToken) {
+                // No hay token, redirigir al login
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                // Mostrar información del usuario en la navbar
+                actualizarInfoUsuario();
+            }
+            
+            return true;
+        }
+
+        // Actualizar información del usuario en la navbar
+        function actualizarInfoUsuario() {
+            const userInfo = document.getElementById('userInfo');
+            if (currentUser && userInfo) {
+                // Crear el HTML del dropdown
+                const dropdownHTML = `
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user"></i> ${currentUser.nombre} ${currentUser.apellidos}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><h6 class="dropdown-header">${currentUser.cargo}</h6></li>
+                            <li><span class="dropdown-item-text"><small><i class="fas fa-building"></i> Área: ${currentUser.area || 'No asignada'}</small></span></li>
+                            <li><span class="dropdown-item-text"><small><i class="fas fa-user-tag"></i> Roles: ${currentUser.roles.join(', ')}</small></span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="cerrarSesion(); return false;">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a></li>
+                        </ul>
+                    </div>
+                `;
+                
+                // Insertar HTML
+                userInfo.innerHTML = dropdownHTML;
+                
+                // Asegurar que Bootstrap esté disponible e inicializar dropdown
+                if (typeof bootstrap !== 'undefined') {
+                    setTimeout(() => {
+                        const dropdownElement = document.getElementById('userDropdown');
+                        if (dropdownElement) {
+                            try {
+                                // Inicializar dropdown de Bootstrap
+                                const dropdown = new bootstrap.Dropdown(dropdownElement);
+                                console.log('✅ Dropdown inicializado correctamente');
+                            } catch (error) {
+                                console.error('❌ Error inicializando dropdown:', error);
+                            }
+                        }
+                    }, 200);
+                } else {
+                    console.warn('⚠️ Bootstrap no está disponible');
+                }
+            }
+        }
+
+        // Cerrar sesión
+        function cerrarSesion() {
+            // Confirmación antes de cerrar sesión
+            if (confirm('¿Está seguro que desea cerrar la sesión?')) {
+                // Limpiar datos de autenticación
+                localStorage.removeItem('cmms_token');
+                localStorage.removeItem('cmms_user');
+                
+                // Limpiar variables globales
+                authToken = null;
+                currentUser = null;
+                
+                // Mostrar mensaje de cierre
+                console.log('Sesión cerrada exitosamente');
+                
+                // Redirigir al login
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Función para hacer peticiones autenticadas
+        async function fetchWithAuth(url, options = {}) {
+            if (!authToken) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const defaultOptions = {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                }
+            };
+
+            try {
+                const response = await fetch(url, { ...options, ...defaultOptions });
+                
+                if (response.status === 401) {
+                    // Token expirado o inválido
+                    localStorage.removeItem('cmms_token');
+                    localStorage.removeItem('cmms_user');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                return response;
+            } catch (error) {
+                console.error('Error en petición autenticada:', error);
+                throw error;
+            }
+        }
+
+        // Función de debug para el dropdown
+        function debugDropdown() {
+            console.log('🔍 Debugging dropdown...');
+            console.log('authToken:', authToken);
+            console.log('currentUser:', currentUser);
+            console.log('userInfo element:', document.getElementById('userInfo'));
+            console.log('Bootstrap available:', typeof bootstrap !== 'undefined');
+            
+            if (currentUser) {
+                actualizarInfoUsuario();
+            }
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Iniciando aplicación CMMS...');
+            
+            // Verificar autenticación antes de cargar datos
+            if (verificarAutenticacion()) {
+                console.log('✅ Usuario autenticado');
+                verificarAPI();
+                cargarDatos();
+                
+                // Debug del dropdown después de cargar usuario
+                setTimeout(debugDropdown, 1000);
+                
+                // Actualizar automáticamente cada 5 minutos
+                setInterval(cargarDatos, 300000);
+            } else {
+                console.log('❌ Usuario no autenticado, redirigiendo...');
+            }
+        });
+
+        // Manejar errores de red
+        window.addEventListener('online', cargarDatos);
+        window.addEventListener('offline', () => {
+            mostrarError('Conexión perdida. Los datos pueden no estar actualizados.');
+        });
+    </script>
+</body>
+</html>
